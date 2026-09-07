@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
-import { ChevronLeft, X } from 'lucide-react';
+import { ChevronLeft, X, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { Editor } from '@tinymce/tinymce-react';
 
@@ -18,7 +18,8 @@ const BlogForm = () => {
     readTime: '5 min read', 
     image: '', 
     content: '',
-    tags: []
+    tags: [],
+    faqs: []
   });
 
   const [tagInput, setTagInput] = useState('');
@@ -38,7 +39,8 @@ const BlogForm = () => {
         readTime: blog.readTime || '5 min read',
         image: blog.image || '',
         content: blog.content || '',
-        tags: blog.tags || []
+        tags: blog.tags || [],
+        faqs: blog.faqs || []
       });
     } else if (isEditMode) {
       // If no state (e.g. user refreshed the page directly on /edit/:id), they should probably go back 
@@ -84,6 +86,21 @@ const BlogForm = () => {
       ...prev,
       tags: prev.tags.filter((_, index) => index !== indexToRemove)
     }));
+  };
+
+  const handleFaqChange = (index, field, value) => {
+    const updatedFaqs = [...formData.faqs];
+    updatedFaqs[index][field] = value;
+    setFormData(prev => ({ ...prev, faqs: updatedFaqs }));
+  };
+
+  const addFaq = () => {
+    setFormData(prev => ({ ...prev, faqs: [...prev.faqs, { question: '', answer: '' }] }));
+  };
+
+  const removeFaq = (index) => {
+    const updatedFaqs = formData.faqs.filter((_, i) => i !== index);
+    setFormData(prev => ({ ...prev, faqs: updatedFaqs }));
   };
 
   const handleImageUpload = async (e) => {
@@ -311,6 +328,52 @@ const BlogForm = () => {
               }}
             />
           </div>
+        </div>
+
+        {/* FAQs Section */}
+        <div className="flex-1 flex flex-col border border-slate-200 rounded-xl p-6 bg-slate-50/30">
+          <div className="flex justify-between items-center mb-4">
+            <label className="block text-sm font-semibold text-slate-700">Frequently Asked Questions (Optional)</label>
+            <button type="button" onClick={addFaq} className="flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 text-[#0ca356] text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors shadow-sm">
+              <Plus size={16} /> Add FAQ
+            </button>
+          </div>
+          
+          {formData.faqs.length === 0 ? (
+            <div className="text-center py-6 text-slate-400 text-sm">No FAQs added yet.</div>
+          ) : (
+            <div className="flex flex-col gap-4">
+              {formData.faqs.map((faq, index) => (
+                <div key={index} className="flex flex-col gap-3 p-4 border border-slate-200 rounded-xl bg-white relative group">
+                  <div className="absolute -top-3 -right-3">
+                    <button type="button" onClick={() => removeFaq(index)} className="w-8 h-8 rounded-full bg-red-50 text-red-500 border border-red-100 flex items-center justify-center hover:bg-red-500 hover:text-white transition-colors shadow-sm">
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                  <div>
+                    <input 
+                      type="text" 
+                      value={faq.question} 
+                      onChange={(e) => handleFaqChange(index, 'question', e.target.value)} 
+                      placeholder="Question (e.g., What is AI?)" 
+                      className="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:border-[#0ca356] focus:ring-2 focus:ring-[#0ca356]/10 transition-all text-sm font-medium" 
+                      required
+                    />
+                  </div>
+                  <div>
+                    <textarea 
+                      value={faq.answer} 
+                      onChange={(e) => handleFaqChange(index, 'answer', e.target.value)} 
+                      placeholder="Answer..." 
+                      className="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:border-[#0ca356] focus:ring-2 focus:ring-[#0ca356]/10 transition-all text-sm resize-none" 
+                      rows="2"
+                      required
+                    ></textarea>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="flex gap-4 justify-end pt-4 border-t border-slate-100 mt-2 shrink-0">
