@@ -12,6 +12,7 @@ const BlogForm = () => {
 
   const [formData, setFormData] = useState({ 
     title: '', 
+    slug: '',
     excerpt: '', 
     category: '', 
     author: '', 
@@ -33,6 +34,7 @@ const BlogForm = () => {
       const { blog } = location.state;
       setFormData({
         title: blog.title || '',
+        slug: blog.slug || '',
         excerpt: blog.excerpt || '',
         category: blog.category || '',
         author: blog.author || '',
@@ -212,6 +214,10 @@ const BlogForm = () => {
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-2">Blog Title</label>
             <input required type="text" name="title" value={formData.title} onChange={handleInputChange} className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0ca356] focus:ring-4 focus:ring-[#0ca356]/10 transition-all text-[0.95rem]" placeholder="e.g. The Future of AI in 2026" />
+          </div>
+          <div>
+            <label className="block text-sm font-semibold text-slate-700 mb-2">Custom URL (Slug)</label>
+            <input type="text" name="slug" value={formData.slug} onChange={handleInputChange} className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0ca356] focus:ring-4 focus:ring-[#0ca356]/10 transition-all text-[0.95rem]" placeholder="Leave empty to auto-generate from title" />
           </div>
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-2">Category</label>
