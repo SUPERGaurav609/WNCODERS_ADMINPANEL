@@ -24,6 +24,12 @@ const Projects = () => {
   const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
   const baseUrl = apiUrl.replace(/\/api$/, '');
 
+  const getImagePreviewUrl = (url) => {
+    if (!url) return '';
+    if (url.startsWith('http')) return url;
+    return `${baseUrl}${url.startsWith('/') ? '' : '/'}${url}`;
+  };
+
   const entriesPerPage = 6;
   const totalPages = Math.ceil(data.length / entriesPerPage);
   const indexOfLastEntry = currentPage * entriesPerPage;
@@ -90,7 +96,7 @@ const Projects = () => {
       
       const result = await response.json();
       if (response.ok) {
-        setFormData(prev => ({ ...prev, imageUrl: baseUrl + result.image }));
+        setFormData(prev => ({ ...prev, imageUrl: result.image }));
         toast.success('Image uploaded successfully!');
       } else {
         toast.error(result.message || 'Image upload failed');
@@ -252,7 +258,7 @@ const Projects = () => {
                     <div className="w-16 h-12 rounded-lg bg-slate-100 overflow-hidden border border-slate-200">
                       {proj.imageUrl ? (
                         <img 
-                          src={proj.imageUrl.startsWith('http') ? proj.imageUrl : proj.imageUrl.startsWith('/uploads') ? `http://localhost:5000${proj.imageUrl}` : proj.imageUrl} 
+                          src={getImagePreviewUrl(proj.imageUrl)} 
                           alt={proj.title} 
                           className="w-full h-full object-cover" 
                           onError={(e) => {
@@ -393,7 +399,7 @@ const Projects = () => {
                     />
                     {formData.imageUrl && (
                       <div className="w-14 h-14 rounded-lg overflow-hidden border border-slate-200 shrink-0">
-                        <img src={formData.imageUrl} alt="Preview" className="w-full h-full object-cover" />
+                        <img src={getImagePreviewUrl(formData.imageUrl)} alt="Preview" className="w-full h-full object-cover" />
                       </div>
                     )}
                   </div>

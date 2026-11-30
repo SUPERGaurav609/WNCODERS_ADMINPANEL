@@ -28,6 +28,12 @@ const BlogForm = () => {
   const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
   const baseUrl = apiUrl.replace(/\/api$/, '');
 
+  const getImagePreviewUrl = (url) => {
+    if (!url) return '';
+    if (url.startsWith('http')) return url;
+    return `${baseUrl}${url.startsWith('/') ? '' : '/'}${url}`;
+  };
+
   useEffect(() => {
     // If in edit mode, try to load data from router state
     if (isEditMode && location.state?.blog) {
@@ -122,7 +128,7 @@ const BlogForm = () => {
       
       const result = await response.json();
       if (response.ok) {
-        setFormData(prev => ({ ...prev, image: baseUrl + result.image }));
+        setFormData(prev => ({ ...prev, image: result.image }));
         toast.success('Image uploaded successfully!');
       } else {
         toast.error(result.message || 'Image upload failed');
@@ -284,7 +290,7 @@ const BlogForm = () => {
               />
               {formData.image && (
                 <div className="w-12 h-12 rounded-lg overflow-hidden border border-slate-200 shrink-0">
-                  <img src={formData.image} alt="Preview" className="w-full h-full object-cover" />
+                  <img src={getImagePreviewUrl(formData.image)} alt="Preview" className="w-full h-full object-cover" />
                 </div>
               )}
             </div>

@@ -16,6 +16,7 @@ const Blog = () => {
   const currentEntries = data.slice(indexOfFirstEntry, indexOfLastEntry);
 
   const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+  const baseUrl = apiUrl.replace(/\/api$/, '');
 
   useEffect(() => {
     fetchBlogs();
@@ -112,7 +113,7 @@ const Blog = () => {
                     <div className="w-14 h-14 rounded-lg bg-slate-100 overflow-hidden border border-slate-200">
                       {blog.image ? (
                         <img 
-                          src={blog.image.startsWith('http') ? blog.image : blog.image.startsWith('/uploads') ? `http://localhost:5000${blog.image}` : blog.image} 
+                          src={blog.image.startsWith('http') ? blog.image : `${baseUrl}${blog.image.startsWith('/') ? '' : '/'}${blog.image}`} 
                           alt={blog.title} 
                           className="w-full h-full object-cover" 
                           onError={(e) => {
