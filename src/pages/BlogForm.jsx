@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { ChevronLeft, X, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'react-toastify';
@@ -133,16 +133,28 @@ const BlogForm = () => {
     }
   };
 
-  const handleEditorChange = (content) => {
-    setFormData(prev => ({ ...prev, content }));
-  };
+  const editorRef = useRef(null);
+
+  useEffect(() => {
+    if (formData.content) {
+      console.log('API data loaded. Trying to inject into editor...');
+    }
+    if (editorRef.current && formData.content) {
+      if (!editorRef.current.getContent()) {
+        editorRef.current.setContent(formData.content);
+        console.log('Successfully injected content into TinyMCE!');
+      } else {
+        console.log('Editor already has content, skipping injection.');
+      }
+    }
+  }, [formData.content]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     const token = localStorage.getItem('token') || '';
     
     // Payload already has tags as an array
-    const payload = { ...formData };
+    const payload = { ...formData, content: editorRef.current ? editorRef.current.getContent() : formData.content };
     
     try {
       if (!isEditMode) {
@@ -288,14 +300,22 @@ const BlogForm = () => {
         <div className="flex-1 flex flex-col">
           <label className="block text-sm font-semibold text-slate-700 mb-2">Full Content</label>
           <div className="border border-slate-200 rounded-xl overflow-hidden flex-1 min-h-[500px]">
+            {(isEditMode && formData.title === '') ? (
+              <div className="flex items-center justify-center h-full text-slate-400">Loading editor...</div>
+            ) : (
             <Editor
               tinymceScriptSrc="/tinymce/tinymce.min.js"
-              value={formData.content}
-              onEditorChange={handleEditorChange}
+              initialValue={formData.content}
+              onInit={(evt, editor) => {
+                editorRef.current = editor;
+                if (formData.content) {
+                  editor.setContent(formData.content);
+                }
+              }}
               init={{
                 license_key: 'gpl',
                 promotion: false,
-                height: '100%',
+                height: 500,
                 menubar: true,
                 plugins: [
                   'advlist', 'autolink', 'lists', 'link', 'image', 'charmap',
@@ -306,7 +326,7 @@ const BlogForm = () => {
                   'bold italic forecolor | alignleft aligncenter ' +
                   'alignright alignjustify | bullist numlist outdent indent | ' +
                   'removeformat | help',
-                content_style: 'body { font-family:Inter,Helvetica,Arial,sans-serif; font-size:16px }',
+                content_style: 'body { font-family:Inter,Helvetica,Arial,sans-serif; font-size:16px; color:#000000; background-color:#ffffff; }',
                 images_upload_handler: async (blobInfo, progress) => {
                   return new Promise(async (resolve, reject) => {
                     const token = localStorage.getItem('token') || '';
@@ -333,6 +353,7 @@ const BlogForm = () => {
                 }
               }}
             />
+            )}
           </div>
         </div>
 

@@ -17,7 +17,8 @@ const Projects = () => {
     projectLink: '',
     status: 'In Progress',
     category: '',
-    technologies: '' // string representation for input
+    technologies: '', // string representation for input
+    order: 0
   });
 
   const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -102,7 +103,16 @@ const Projects = () => {
 
   const handleAddClick = () => {
     setModalMode('add');
-    setFormData({ title: '', description: '', imageUrl: '', projectLink: '', status: 'In Progress', category: categories.length > 0 ? categories[0]._id : '', technologies: '' });
+    setFormData({ 
+      title: '', 
+      description: '', 
+      imageUrl: '', 
+      projectLink: '', 
+      status: 'In Progress', 
+      category: categories.length > 0 ? categories[0]._id : '', 
+      technologies: '',
+      order: data.length + 1
+    });
     setShowForm(true);
   };
 
@@ -116,7 +126,8 @@ const Projects = () => {
       projectLink: proj.projectLink,
       status: proj.status || 'In Progress',
       category: proj.category ? (typeof proj.category === 'object' ? proj.category._id : proj.category) : (categories.length > 0 ? categories[0]._id : ''),
-      technologies: proj.technologies ? proj.technologies.join(', ') : ''
+      technologies: proj.technologies ? proj.technologies.join(', ') : '',
+      order: proj.order !== undefined ? proj.order : 0
     });
     setShowForm(true);
   };
@@ -218,6 +229,7 @@ const Projects = () => {
           <table className="w-full text-left border-collapse min-w-[900px]">
             <thead>
               <tr className="border-b border-slate-100 bg-slate-50/50">
+                <th className="py-5 px-6 text-sm font-semibold text-slate-700 text-center w-20">Order #</th>
                 <th className="py-5 px-6 text-sm font-semibold text-slate-700">Image</th>
                 <th className="py-5 px-6 text-sm font-semibold text-slate-700">Project Title</th>
                 <th className="py-5 px-6 text-sm font-semibold text-slate-700">Category</th>
@@ -231,10 +243,22 @@ const Projects = () => {
             <tbody className="divide-y divide-slate-100">
               {currentEntries.map((proj) => (
                 <tr key={proj._id} className="hover:bg-slate-50/80 transition-colors">
+                  <td className="py-4 px-6 text-center">
+                    <span className="inline-flex items-center justify-center min-w-[32px] h-7 px-2 rounded-lg bg-emerald-50 text-emerald-800 font-bold text-xs border border-emerald-200">
+                      #{proj.order ?? 0}
+                    </span>
+                  </td>
                   <td className="py-4 px-6">
                     <div className="w-16 h-12 rounded-lg bg-slate-100 overflow-hidden border border-slate-200">
                       {proj.imageUrl ? (
-                        <img src={proj.imageUrl} alt={proj.title} className="w-full h-full object-cover" />
+                        <img 
+                          src={proj.imageUrl.startsWith('http') ? proj.imageUrl : proj.imageUrl.startsWith('/uploads') ? `http://localhost:5000${proj.imageUrl}` : proj.imageUrl} 
+                          alt={proj.title} 
+                          className="w-full h-full object-cover" 
+                          onError={(e) => {
+                            e.currentTarget.src = '/wncoders-innovative-software-projects.png';
+                          }}
+                        />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-slate-400 text-[10px]">No Img</div>
                       )}
@@ -283,7 +307,7 @@ const Projects = () => {
               ))}
               {currentEntries.length === 0 && (
                 <tr>
-                  <td colSpan="8" className="py-12 text-center text-slate-500">
+                  <td colSpan="9" className="py-12 text-center text-slate-500">
                     <p className="text-[0.95rem]">No projects found. Add your first project!</p>
                   </td>
                 </tr>
@@ -395,6 +419,19 @@ const Projects = () => {
                       <option key={cat._id} value={cat._id}>{cat.name}</option>
                     ))}
                   </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-2">Display Order / Index (Position) *</label>
+                  <input 
+                    type="number" 
+                    name="order" 
+                    value={formData.order} 
+                    onChange={handleInputChange} 
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#0ca356] focus:ring-4 focus:ring-[#0ca356]/10 transition-all text-[0.95rem]" 
+                    placeholder="e.g. 1 (First), 2, 3..." 
+                  />
+                  <p className="text-xs text-slate-500 mt-1">Website par sabse pehle dikhane ke liye 1 dalein, fir 2, 3... (Chhota number pehle aayega)</p>
                 </div>
 
                 <div>

@@ -14,7 +14,8 @@ import {
   X,
   LogOut,
   Megaphone,
-  Star
+  Star,
+  Layers
 } from 'lucide-react';
 
 const DashboardLayout = () => {
@@ -45,13 +46,15 @@ const DashboardLayout = () => {
       case '/dashboard/contact-us': return 'Contact Us';
       case '/dashboard/reviews': return 'Reviews';
       case '/dashboard/announcements': return 'Announcement';
+      case '/dashboard/client-logos': return 'Client Logos';
+      case '/dashboard/sliders': return 'Hero Sliders';
       case '/dashboard/settings': return 'Settings';
       default: return 'Dashboard';
     }
   };
 
   const navLinkClass = ({ isActive }) =>
-    `flex items-center ${isCollapsed ? 'lg:justify-center lg:px-0 px-4' : 'gap-3 px-4'} py-3 rounded-xl font-medium transition-all duration-200 ${
+    `flex items-center ${isCollapsed ? 'lg:justify-center lg:px-0 px-3' : 'gap-3 px-3.5'} py-2 rounded-xl font-medium text-sm transition-all duration-200 ${
       isActive
         ? 'bg-[#0ca356] text-white'
         : 'text-slate-300 hover:bg-white/5 hover:text-white'
@@ -69,11 +72,11 @@ const DashboardLayout = () => {
       )}
 
       {/* Sidebar */}
-      <aside className={`fixed lg:static top-0 left-0 h-full bg-[#0a111a] text-slate-300 flex flex-col shrink-0 transition-all duration-300 z-30
+      <aside className={`fixed lg:static top-0 left-0 h-full bg-[#0a111a] text-slate-300 flex flex-col shrink-0 transition-all duration-300 z-30 no-scrollbar
         ${isCollapsed ? 'lg:w-20' : 'lg:w-64'}
         ${isMobileOpen ? 'translate-x-0 w-64' : '-translate-x-full lg:translate-x-0'}
       `}>
-        <div className={`p-6 flex items-center justify-between lg:justify-start ${isCollapsed ? 'lg:px-0 lg:justify-center' : 'gap-3'} h-[88px] shrink-0 transition-all duration-300`}>
+        <div className={`p-5 flex items-center justify-between lg:justify-start ${isCollapsed ? 'lg:px-0 lg:justify-center' : 'gap-3'} h-[72px] shrink-0 transition-all duration-300 border-b border-white/5`}>
           <div className="flex items-center gap-3">
             <svg width="32" height="32" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className="shrink-0">
               <path d="M15 25L35 75L55 25" stroke="#f8fafc" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round"/>
@@ -86,7 +89,10 @@ const DashboardLayout = () => {
           </button>
         </div>
         
-        <nav className="flex-1 px-4 py-4 space-y-2 overflow-y-auto overflow-x-hidden">
+        <nav 
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          className="flex-1 px-3 py-3 space-y-1 overflow-y-auto overflow-x-hidden no-scrollbar [&::-webkit-scrollbar]:hidden"
+        >
           <NavLink to="/dashboard" end title="Dashboard" className={navLinkClass}>
             <LayoutDashboard size={20} className="shrink-0" />
             <span className={`whitespace-nowrap ${isCollapsed ? 'lg:hidden' : 'block'}`}>Dashboard</span>
@@ -129,6 +135,11 @@ const DashboardLayout = () => {
           <NavLink to="/dashboard/client-logos" title="Client Logos" className={navLinkClass}>
             <FolderKanban size={20} className="shrink-0" />
             <span className={`whitespace-nowrap ${isCollapsed ? 'lg:hidden' : 'block'}`}>Client Logos</span>
+          </NavLink>
+
+          <NavLink to="/dashboard/sliders" title="Hero Sliders" className={navLinkClass}>
+            <Layers size={20} className="shrink-0" />
+            <span className={`whitespace-nowrap ${isCollapsed ? 'lg:hidden' : 'block'}`}>Hero Sliders</span>
           </NavLink>
           
           <NavLink to="/dashboard/settings" title="Settings" className={navLinkClass}>

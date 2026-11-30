@@ -227,7 +227,14 @@ const TeamMembers = () => {
                   <td className="py-4 px-6">
                     <div className="w-12 h-12 rounded-full bg-slate-100 overflow-hidden border border-slate-200">
                       {member.imageUrl ? (
-                        <img src={member.imageUrl} alt={member.name} className="w-full h-full object-cover" />
+                        <img 
+                          src={member.imageUrl.startsWith('http') ? member.imageUrl : member.imageUrl.startsWith('/uploads') ? `http://localhost:5000${member.imageUrl}` : member.imageUrl} 
+                          alt={member.name} 
+                          className="w-full h-full object-cover" 
+                          onError={(e) => {
+                            e.currentTarget.src = '/wncoders-expert-development-team.png';
+                          }}
+                        />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-slate-400 font-bold">
                           {member.name.charAt(0).toUpperCase()}

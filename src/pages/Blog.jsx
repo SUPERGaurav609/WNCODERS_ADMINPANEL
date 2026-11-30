@@ -111,7 +111,14 @@ const Blog = () => {
                   <td className="py-4 px-6">
                     <div className="w-14 h-14 rounded-lg bg-slate-100 overflow-hidden border border-slate-200">
                       {blog.image ? (
-                        <img src={blog.image} alt={blog.title} className="w-full h-full object-cover" />
+                        <img 
+                          src={blog.image.startsWith('http') ? blog.image : blog.image.startsWith('/uploads') ? `http://localhost:5000${blog.image}` : blog.image} 
+                          alt={blog.title} 
+                          className="w-full h-full object-cover" 
+                          onError={(e) => {
+                            e.currentTarget.src = '/blog/ai_brain.png';
+                          }}
+                        />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-slate-400 text-xs">No Img</div>
                       )}
